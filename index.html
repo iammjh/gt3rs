@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>911 GT3 RS 3D Teardown, Engine Sound &amp; Driving Game | iammjh</title>
+<meta name="description" content="Take a Porsche 911 GT3 RS apart into 436 parts in 3D, start the engine, hear the exhaust, do burnouts and drive it on three tracks. Free in your browser.">
+<meta name="author" content="iammjh">
+<link rel="author" href="https://iammjh.github.io/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0e1012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GT3 RS Teardown">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="911 GT3 RS 3D Teardown, Engine Sound &amp; Driving Game">
+<meta property="og:description" content="Take a Porsche 911 GT3 RS apart into 436 parts in 3D, start the engine, hear the exhaust, do burnouts and drive it on three tracks. Free in your browser.">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D model of a 911 GT3 RS">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GT3 RS Teardown","description":"Take a Porsche 911 GT3 RS apart into 436 parts in 3D, start the engine, hear the exhaust, do burnouts and drive it on three tracks. Free in your browser.","image":"/og.jpg","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"iammjh","jobTitle":"Developer","url":"https://iammjh.github.io/","sameAs":["https://github.com/iammjh"]}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="/brand/crest.webp">
+<style>/* here rather than in the stylesheet, so that the loading screen is there from the first moment */
+#load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#0e1012;color:#eef0f0;transition:opacity .5s}#load.done{opacity:0;pointer-events:none}
+#load img{width:clamp(104px,13vmin,150px);height:auto;aspect-ratio:7/9}#load svg{width:min(330px,68vw);fill:currentColor;margin:30px 0 16px}#load p{margin:0;font:500 1.02rem 'Archivo Variable',system-ui,sans-serif;color:#a4abaf}
+#load i{width:min(330px,68vw);height:2px;margin-top:34px;background:#ffffff1f;overflow:hidden}#load i::after{content:"";display:block;width:35%;height:100%;background:#d5001c;animation:run 1.3s ease-in-out infinite;will-change:transform}#load.done i::after{animation:none}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(290%)}}@media(prefers-reduced-motion:reduce){#load i::after{animation-duration:4s}}</style>
+</head>
+<body data-mode="menu">
+<canvas id="view" aria-label="3D view of the car. Drag to turn, scroll to zoom, click a part to inspect it."></canvas>
+<div id="tip" hidden></div>
+<main id="menu">
+  <h1>GT3 RS</h1>
+  <nav id="choices" aria-label="What to do">
+    <button data-go="teardown" data-peek="teardown"><b>Take apart</b><span id="count"></span></button>
+    <button data-go="drive" data-peek="drive"><b>Start up</b><span>Engine, exhaust, gears and burnouts</span></button>
+    <button id="toplay" data-peek="game"><b>Play</b><span>Drive it on three tracks</span></button>
+  </nav>
+  <nav id="places" aria-label="Where to drive" hidden>
+    <button data-place="circuit"><b>Circuit</b><span>3.4 km lap against the clock</span></button>
+    <button data-place="speed"><b>Top speed</b><span>8 km straight at sunset</span></button>
+    <button data-place="drift"><b>Drift arena</b><span>Slide for points at night</span></button>
+    <button id="unplay" class="link">Back</button>
+  </nav>
+  <button id="cred" class="link">Credits</button>
+  <p class="by">Developed by <a href="https://iammjh.github.io/" rel="author">iammjh</a></p>
+</main>
+<header>
+  <div class="brand"><button id="home">&larr; Menu</button><h2 id="title"></h2></div>
+  <div class="tools">
+    <div id="paints" role="group" aria-label="Paint colour"></div>
+    <button id="aero" aria-pressed="false">Airflow</button>
+    <button id="under" aria-pressed="false">Underside</button>
+    <button id="xray" aria-pressed="false">X-ray</button>
+    <button id="openlist" aria-expanded="false">Parts</button>
+  </div>
+</header>
+<p id="legend" hidden><i style="background:#6fb4d6"></i>Air path <i style="background:#3fb9cc;height:9px;opacity:.7"></i>Main stream <span>Drawn from the body shape, not a wind-tunnel result</span></p>
+<aside id="list" aria-label="Parts list"><input id="q" type="search" placeholder="Find a part" aria-label="Find a part"><div id="tree"></div></aside>
+<section id="info" aria-live="polite" hidden>
+  <button id="close" aria-label="Close">&times;</button>
+  <p id="isys"></p><h2 id="iname"></h2><p id="idesc"></p>
+  <dl><div><dt>Material</dt><dd id="imat"></dd></div><div><dt>Size</dt><dd id="isize"></dd></div></dl>
+  <div class="row"><button id="iso" aria-pressed="false">Isolate</button><button id="rem">Remove</button><button id="foc">Zoom to</button></div>
+</section>
+<footer id="tear">
+  <div class="stage"><strong id="stage">Assembled</strong>
+    <span class="row"><button id="play" class="go">Take it apart</button><button id="flat" aria-pressed="false">Lay flat</button><button class="lamps" aria-pressed="true">Lights</button><button id="reset">Reset</button></span></div>
+  <input id="slide" type="range" min="0" max="1000" value="0" aria-label="Teardown progress"><div id="ticks" aria-hidden="true"></div>
+</footer>
+<footer id="drive">
+  <div id="tach"><svg viewBox="0 0 240 240" aria-hidden="true"><g id="dial"></g><line id="needle" x1="120" y1="134" x2="120" y2="30"/><circle cx="120" cy="120" r="9"/></svg><div class="read"><b id="gear">N</b><span id="rpm">0</span><small>rpm</small><span id="kmh">0 km/h</span></div><p id="oil" role="status"></p></div>
+  <div class="ctl">
+    <button id="start" class="go">Start engine</button>
+    <button id="rev" disabled><span>Rev</span> <kbd>Space</kbd></button>
+    <button id="burn" disabled><span>Burnout</span> <kbd>B</kbd></button>
+    <button id="pull" disabled>Full run <kbd>G</kbd></button>
+    <button id="tun" aria-pressed="false" disabled>Tunnel <kbd>T</kbd></button>
+    <button id="up" disabled>Shift up <kbd>&uarr;</kbd></button>
+    <button id="down" disabled><span>Shift down</span> <kbd>&darr;</kbd></button>
+    <button class="lamps" aria-pressed="true">Lights <kbd>L</kbd></button>
+    <button id="drs" aria-pressed="false">DRS <kbd>D</kbd></button>
+  </div>
+  <div class="views" role="group" aria-label="Listen from"><span>Listen from</span><button data-v="out">Outside</button><button data-v="tail">Tailpipes</button><button data-v="bay">Engine bay</button><button data-v="cab">Driver's seat</button>
+    <label>Volume <input id="vol" class="vol" type="range" min="0" max="100" value="80"></label></div>
+</footer>
+<section id="lap" aria-label="Lap times"><b id="lnow">0:00.00</b><span id="ldelta"></span><dl id="lrows"></dl></section>
+<button id="gpause">Menu <kbd>Esc</kbd></button>
+<div id="map"></div>
+<button id="gstart" class="go">Start engine <kbd>K</kbd></button>
+<p id="msg" role="status" hidden></p>
+<div id="help"><h2></h2><dl>
+  <div><dt>K</dt><dd>Engine</dd></div><div><dt>W S</dt><dd>Accelerate, brake</dd></div><div><dt>A D</dt><dd>Steer</dd></div><div><dt>Space</dt><dd>Handbrake</dd></div><div><dt>R</dt><dd>Back to track</dd></div></dl></div>
+<div id="pads"><button data-pad="left" aria-label="Steer left">&larr;</button><button data-pad="right" aria-label="Steer right">&rarr;</button><i></i><button id="gdn" hidden aria-label="Shift down">&minus;</button><button id="gup" hidden aria-label="Shift up">+</button><button data-pad="down">Brake</button><button data-pad="up">Go</button></div>
+<dialog id="pause" aria-labelledby="ptitle">
+  <h2 id="ptitle">Paused</h2>
+  <div class="row"><button id="gresume" class="go" autofocus>Resume</button><button id="greset"><span>Back to track</span></button><button id="gleave">Main menu</button></div>
+  <div class="set"><span>Track</span><div id="where" class="seg" role="group" aria-label="Track"></div></div>
+  <div class="set"><span>Time of day</span><div id="when" class="seg" role="group" aria-label="Time of day"></div></div>
+  <div class="set"><span>Camera</span><button id="gcam"><span>Chase</span></button></div>
+  <div class="set"><span>Gearbox</span><button id="gbox"><span>Automatic</span></button></div>
+  <div class="set"><span>Options</span><div class="row"><button id="geng" aria-pressed="false">Engine</button><button id="gassist" aria-pressed="true"><span>Assists</span></button><button id="gwet" aria-pressed="false">Wet road</button><button class="lamps" aria-pressed="true">Lights</button><button id="gdrs" aria-pressed="false">DRS</button><button id="gfx" aria-pressed="true">Effects</button></div></div>
+  <div class="set"><label for="gvol">Volume</label><input id="gvol" class="vol" type="range" min="0" max="100" value="80"></div>
+  <details><summary>All controls</summary><dl>
+    <div><dt>Start or stop the engine</dt><dd>K</dd></div><div><dt>Accelerate, brake and reverse</dt><dd>W S or &uarr; &darr;</dd></div><div><dt>Steer</dt><dd>A D or &larr; &rarr;</dd></div><div><dt>Handbrake</dt><dd>Space</dd></div><div><dt>Shift up, down</dt><dd>E, Q</dd></div><div><dt>Automatic or manual</dt><dd>M</dd></div><div><dt>Camera, look behind</dt><dd>C, B</dd></div><div><dt>DRS</dt><dd>F</dd></div><div><dt>Assists, lights</dt><dd>T, L</dd></div><div><dt>Track, time, wet, effects</dt><dd>1 2 3, N, H, G</dd></div><div><dt>Look around</dt><dd>Drag</dd></div></dl><p>A game controller works too: Start opens this menu, D-pad up starts the engine.</p></details>
+</dialog>
+<div id="wait" hidden><p>Building the circuit</p></div>
+<dialog id="credits"><h2>Credits</h2>
+  <p><b>About.</b> An interactive 3D Porsche 911 GT3 RS (992). Take it apart into 436 parts, from the body panels to the engine, PDK gearbox, brakes and suspension. Start the engine, hear the exhaust, do a burnout, or drive a circuit, a top speed road and a drift arena.</p>
+  <p><b>Developer.</b> <a href="https://iammjh.github.io/" rel="author">iammjh</a></p>
+  <p><b>Car model.</b> <a href="https://sketchfab.com/3d-models/porsche-gt3-rs-e738eae819c34d19a31dd066c45e0f3d">Porsche GT3 RS</a> by <a href="https://sketchfab.com/BlackSnow02">Black Snow</a>, listed as <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Split into parts, resized wheels, recoloured and compressed. File names inside the model point to earlier work by TwiXeR.</p>
+  <p><b>Engine sound</b>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cut and joined, otherwise unprocessed: <a href="https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_(992)_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_-ZK8A1PT-4k).opus">Porsche 911 GT3 (992) with Fi Exhaust</a> and <a href="https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_(991)_with_Armytrix_exhaust_-_engine_and_exhaust_sound_(YouTube_aDPmym_3HB0).opus">Porsche 911 GT3 (991) with Armytrix exhaust</a>, both by CARSMANIA.</p>
+  
+  <p>Engine, gearbox, suspension and chassis are modelled for this site and simplified. Unofficial; not affiliated with Porsche.</p>
+  <form method="dialog"><button>Close</button></form></dialog>
+<noscript><p>This 3D 911 GT3 RS needs JavaScript. Please turn it on and reload.</p></noscript>
+<div id="load" role="status" aria-label="Loading Porsche 911 GT3 RS"><img src="/brand/crest.webp" alt="" width="420" height="540"><svg viewBox="0 0 219.02 17.72" role="img" aria-label="Porsche"><path d="M 23.56125,4.205 C 23.56125,3.77 23.23625,3.41875 22.8025,3.41875 L 4.09375,3.41875 L 4.09375,7.135 L 22.8025,7.135 C 23.23625,7.135 23.56125,6.80875 23.56125,6.375 L 23.56125,4.205 z M 24.13,10.58125 L 4.09375,10.58125 L 4.09375,17.71625 L 0,17.71625 L 0,0 L 24.13,0 C 26.0825,0 27.655,1.57375 27.655,3.55375 L 27.655,7.02625 C 27.655,8.98 26.0825,10.58125 24.13,10.58125 M 55.55376,4.205 C 55.55376,3.77 55.22876,3.41875 54.79501,3.41875 L 36.30376,3.41875 C 35.87001,3.41875 35.54501,3.77 35.54501,4.205 L 35.54501,13.51 C 35.54501,13.945 35.87001,14.27 36.30376,14.27 L 54.79501,14.27 C 55.22876,14.27 55.55376,13.945 55.55376,13.51 L 55.55376,4.205 z M 56.12251,17.71625 L 34.97501,17.71625 C 33.02251,17.71625 31.45126,16.1425 31.45126,14.16125 L 31.45126,3.55375 C 31.45126,1.57375 33.02251,0 34.97501,0 L 56.12251,0 C 58.07626,0 59.67501,1.57375 59.67501,3.55375 L 59.67501,14.16125 C 59.67501,16.1425 58.07626,17.71625 56.12251,17.71625 M 87.73751,4.205 C 87.73751,3.77 87.41126,3.41875 86.95126,3.41875 L 68.48751,3.41875 L 68.48751,7.135 L 86.95126,7.135 C 87.41126,7.135 87.73751,6.80875 87.73751,6.375 L 87.73751,4.205 z M 88.09001,17.71625 L 88.09001,16.4675 C 88.09001,12.48 86.38126,10.58125 82.88376,10.58125 L 68.48751,10.58125 L 68.48751,17.71625 L 64.39251,17.71625 L 64.39251,0 L 88.28001,0 C 90.25876,0 91.83126,1.57375 91.83126,3.55375 L 91.83126,7.02625 C 91.83126,8.41 90.91001,9.5225 89.66251,9.93 C 91.42501,11.1775 92.18376,13.32 92.18376,16.0875 L 92.18376,17.71625 L 88.09001,17.71625 M 120.78751,17.71626 L 96.65626,17.71626 L 96.65626,14.27001 L 119.45876,14.27001 C 119.89376,14.27001 120.21751,13.94501 120.21751,13.51001 L 120.21751,11.34001 C 120.21751,10.90626 119.89376,10.58126 119.45876,10.58126 L 100.18251,10.58126 C 98.23001,10.58126 96.65626,8.98001 96.65626,7.02626 L 96.65626,3.55376 C 96.65626,1.57376 98.23001,1e-05 100.18251,1e-05 L 123.77001,1e-05 L 123.77001,3.41876 L 101.51126,3.41876 C 101.07626,3.41876 100.75126,3.77001 100.75126,4.20501 L 100.75126,6.37501 C 100.75126,6.80876 101.07626,7.13501 101.51126,7.13501 L 120.78751,7.13501 C 122.74126,7.13501 124.31251,8.73501 124.31251,10.68876 L 124.31251,14.16126 C 124.31251,16.14251 122.74126,17.71626 120.78751,17.71626 M 132.58252,17.71626 C 130.63002,17.71626 129.05752,16.14251 129.05752,14.16126 L 129.05752,3.55376 C 129.05752,1.57376 130.63002,1e-05 132.58252,1e-05 L 155.62752,1e-05 L 155.62752,3.41876 L 133.91127,3.41876 C 133.47627,3.41876 133.15127,3.77001 133.15127,4.20501 L 133.15127,13.51001 C 133.15127,13.94501 133.47627,14.27001 133.91127,14.27001 L 155.62752,14.27001 L 155.62752,17.71626 L 132.58252,17.71626 M 182.36251,17.71626 L 182.36251,10.58126 L 164.00751,10.58126 L 164.00751,17.71626 L 159.91251,17.71626 L 159.91251,1e-05 L 164.00751,1e-05 L 164.00751,7.13501 L 182.36251,7.13501 L 182.36251,1e-05 L 186.45751,1e-05 L 186.45751,17.71626 L 182.36251,17.71626 M 191.36502,17.71626 L 191.36502,1e-05 L 219.02002,1e-05 L 219.02002,3.41876 L 195.45877,3.41876 L 195.45877,7.13501 L 218.47752,7.13501 L 218.47752,10.58126 L 195.45877,10.58126 L 195.45877,14.27001 L 219.02002,14.27001 L 219.02002,17.71626 L 191.36502,17.71626"/></svg><p>911 GT3 RS</p><i></i></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
